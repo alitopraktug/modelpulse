@@ -1,208 +1,319 @@
+<div align="center">
+
 # ModelPulse
 
-ModelPulse is a local-first machine learning monitoring and data drift analysis platform. It compares a reference dataset with current production data, identifies distribution and schema changes, evaluates model performance, and summarizes operational risk through an explainable system health score.
+### Machine Learning Model Monitoring & Data Drift Analysis
 
-The project is designed for teams that need a lightweight monitoring workflow without external APIs, paid services, databases, credentials, or Docker.
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![SciPy](https://img.shields.io/badge/SciPy-Statistics-8CAAE6?logo=scipy&logoColor=white)](https://scipy.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-Metrics-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![pytest](https://img.shields.io/badge/pytest-Tested-0A9EDC?logo=pytest&logoColor=white)](https://pytest.org/)
 
-## Why ModelPulse
+**ModelPulse** is a local-first monitoring platform that detects data drift, validates production schemas, compares model performance, and converts monitoring signals into an explainable health score.
 
-Machine learning systems can degrade even when the application around them continues to operate normally. Input distributions change, categories appear or disappear, data contracts break, and model quality can decline as real-world behavior evolves.
+[Features](#-core-features) · [How It Works](#-how-it-works) · [Installation](#-installation) · [Testing](#-testing)
 
-ModelPulse brings these signals into one monitoring workspace:
+</div>
 
-- Detect numerical drift with Population Stability Index and the Kolmogorov-Smirnov test.
-- Detect categorical drift with Jensen-Shannon divergence.
-- Measure changes in missing-value rates.
-- Identify missing, new, reordered, and type-incompatible columns.
-- Compare classification or regression performance between two periods.
-- Assign `Low`, `Medium`, or `High` severity to every analyzed feature.
-- Calculate a transparent system health score from 0 to 100.
-- Export structured CSV and executive TXT reports.
+---
 
-## Monitoring Workflow
+## Overview
 
-```mermaid
-flowchart LR
-    A[Reference CSV] --> C[Input validation]
-    B[Current CSV] --> C
-    C --> D[Schema validation]
-    C --> E[Feature drift analysis]
-    C --> F[Model performance comparison]
-    D --> G[System health score]
-    E --> G
-    F --> G
-    G --> H[Dashboard and reports]
-```
+A machine learning model can lose reliability even when the surrounding application continues to run normally. Input distributions change, new categories appear, expected columns disappear, and prediction quality may decline as real-world behavior evolves.
 
-1. Load the built-in monitoring scenario or upload reference and current CSV files.
-2. Exclude targets, predictions, probability outputs, and identifiers from feature drift.
-3. Select optional target and prediction columns for model evaluation.
-4. Review system health, schema issues, feature drift, and model degradation.
-5. Download the complete findings as CSV or TXT.
+ModelPulse provides a focused workspace for comparing a trusted **reference dataset** with **current production data**. It combines statistical drift detection, schema validation, data-quality monitoring, and model evaluation in one Streamlit dashboard.
 
-## Statistical Methods
+The platform runs without external APIs, paid services, databases, secret keys, or Docker. Uploaded datasets are processed in memory and are not persisted by the application.
 
-### Numerical Features
+---
 
-| Method | Purpose | Initial severity thresholds |
-|---|---|---|
-| Population Stability Index | Measures changes across reference-based quantile bins | Medium: `>= 0.10`, High: `>= 0.25` |
-| Kolmogorov-Smirnov test | Detects differences between empirical distributions | Uses both effect size and p-value |
-| Missing-value shift | Measures the absolute difference in missing rates | Medium: `>= 5%`, High: `>= 15%` |
+## Core Features
 
-PSI bin boundaries are learned exclusively from the reference dataset and reused for the current dataset. This prevents current data from redefining the baseline.
+### Data Drift Detection
 
-### Categorical Features
+- Numerical drift analysis with **Population Stability Index**
+- Two-sample **Kolmogorov-Smirnov testing**
+- Categorical drift analysis with **Jensen-Shannon divergence**
+- Independent missing-value shift measurement
+- Reference-based PSI binning for consistent comparisons
+- `Low`, `Medium`, and `High` severity for every analyzed feature
 
-| Method | Purpose | Initial severity thresholds |
-|---|---|---|
-| Jensen-Shannon divergence | Measures the distance between category distributions | Medium: `>= 0.05`, High: `>= 0.15` |
-| Missing-value shift | Measures the absolute difference in missing rates | Medium: `>= 5%`, High: `>= 15%` |
+### Schema & Data Quality Monitoring
 
-The categorical comparison uses the union of reference and current categories, allowing new and disappearing categories to influence drift severity.
-
-## Schema Validation
-
-Schema validation reports:
-
-- Missing expected columns
-- New columns
-- Incompatible logical types
-- Compatible dtype changes
+- Missing and newly introduced columns
+- Incompatible logical data types
+- Compatible pandas dtype changes
 - Duplicate column names
 - Shared-column order changes
+- Missing-cell and duplicate-row summaries
 
-Missing columns, incompatible logical types, and duplicate names are treated as high-severity issues. Results remain structured so individual problems can be reviewed without losing the rest of the analysis.
+### Model Performance Monitoring
+
+- Classification and regression support
+- Reference-versus-current metric comparison
+- Direction-aware performance degradation
+- Metric-level severity assessment
+- Optional probability-based ROC AUC analysis
+
+### Risk & Reporting
+
+- Explainable system health score from `0` to `100`
+- Feature-level risk ranking
+- Component-level health breakdown
+- Prioritized monitoring recommendations
+- Downloadable CSV and TXT reports
+- Interactive Plotly visualizations
+
+---
+
+## How It Works
+
+```text
+Reference CSV                 Current CSV
+      │                            │
+      └──────────┬─────────────────┘
+                 ↓
+        Input & Schema Validation
+                 ↓
+     ┌───────────┼────────────┐
+     │           │            │
+ Numerical   Categorical    Missingness
+   Drift        Drift          Shift
+     │           │            │
+     └───────────┼────────────┘
+                 ↓
+     Model Performance Comparison
+                 ↓
+      Explainable Health Scoring
+                 ↓
+      Dashboard & Exported Reports
+```
+
+1. Load the built-in sample scenario or upload reference and current CSV files.
+2. Exclude targets, predictions, probabilities, and identifiers from feature drift.
+3. Select target and prediction columns when model labels are available.
+4. Review system health, schema integrity, drift metrics, and model degradation.
+5. Export structured findings or an executive monitoring summary.
+
+---
+
+## Statistical Analysis
+
+### Numerical Drift
+
+| Method | What it measures | Medium | High |
+|---|---|---:|---:|
+| Population Stability Index | Distribution change across reference quantile bins | `>= 0.10` | `>= 0.25` |
+| Kolmogorov-Smirnov test | Maximum distance between empirical distributions | Effect size + `p < 0.05` | Effect size + `p < 0.01` |
+| Missing-value shift | Absolute difference between missing rates | `>= 5%` | `>= 15%` |
+
+PSI boundaries are learned only from reference data and then applied unchanged to the current dataset. This prevents production data from redefining its own baseline.
+
+### Categorical Drift
+
+| Method | What it measures | Medium | High |
+|---|---|---:|---:|
+| Jensen-Shannon divergence | Distance between category distributions | `>= 0.05` | `>= 0.15` |
+| Missing-value shift | Absolute difference between missing rates | `>= 5%` | `>= 15%` |
+
+The categorical comparison uses the union of reference and current categories. New and disappearing categories therefore contribute directly to drift severity.
+
+---
 
 ## Model Performance
 
-ModelPulse evaluates precomputed targets and predictions; it does not train or modify a model.
+ModelPulse evaluates existing labels and predictions. It does not train, modify, or automatically replace a model.
 
-Classification metrics:
+### Classification Metrics
 
 - Accuracy
-- Balanced accuracy
-- Weighted precision
-- Weighted recall
-- Weighted F1 score
-- ROC AUC when binary probabilities are available
+- Balanced Accuracy
+- Weighted Precision
+- Weighted Recall
+- Weighted F1 Score
+- ROC AUC for binary probability outputs
 
-Regression metrics:
+### Regression Metrics
 
-- Mean absolute error
-- Root mean squared error
+- Mean Absolute Error
+- Root Mean Squared Error
 - R-squared
 
-Each metric is compared with its reference-period value. The degradation calculation accounts for whether higher or lower values are preferable.
+Each metric is evaluated according to its correct direction. A decrease in F1 score and an increase in RMSE are both treated as degradation, despite having opposite numerical directions.
+
+---
 
 ## System Health Score
 
-The score combines available monitoring components:
+The final score combines every available monitoring component:
 
 | Component | Weight |
 |---|---:|
-| Feature drift | 60% |
-| Schema integrity | 25% |
-| Model performance | 15% |
+| Feature Drift | 60% |
+| Schema Integrity | 25% |
+| Model Performance | 15% |
 
-Unavailable optional components are removed and the remaining weights are normalized. Missing model labels therefore do not create an artificial penalty.
+If model labels are unavailable, the performance component is removed and the remaining weights are normalized. Missing optional labels do not create an artificial penalty.
 
-Status bands:
-
-- `85–100`: Healthy
-- `70–84.9`: Monitor
-- `50–69.9`: Degraded
-- `0–49.9`: Critical
+| Score | Status | Interpretation |
+|---:|---|---|
+| `85–100` | Healthy | No material intervention required |
+| `70–84.9` | Monitor | Review developing signals |
+| `50–69.9` | Degraded | Investigation and corrective action recommended |
+| `0–49.9` | Critical | Immediate review required |
 
 A high-severity schema issue caps the final status at `Degraded`, even when the numerical score would otherwise indicate a healthier state.
 
+---
+
 ## Dashboard
 
-The Streamlit application provides seven focused views:
+The Streamlit interface is organized into seven focused views:
 
-1. **Overview** — health score, key indicators, severity distribution, and dataset profile
-2. **Schema Validation** — column and type compatibility findings
-3. **Feature Drift** — metric table, severity filters, and distribution comparisons
-4. **Model Performance** — reference/current metric comparison and degradation
-5. **Risk Dashboard** — feature-level risk and component health
-6. **Recommendations** — prioritized actions derived from the analysis
-7. **Export Report** — downloadable CSV and TXT reports
+| Tab | Purpose |
+|---|---|
+| **Overview** | Health score, monitoring indicators, severity distribution, and dataset profile |
+| **Schema Validation** | Column compatibility and type-change findings |
+| **Feature Drift** | Statistical metrics, filters, and distribution comparisons |
+| **Model Performance** | Reference/current metrics and degradation analysis |
+| **Risk Dashboard** | Feature risk ranking and component health |
+| **Recommendations** | Prioritized actions derived from detected issues |
+| **Export Report** | Downloadable CSV and TXT monitoring reports |
 
-## Quick Start
+---
 
-### Requirements
+## Technologies
 
-- Python 3.11 or newer
+- Python
+- Streamlit
+- Pandas
+- NumPy
+- SciPy
+- Scikit-learn
+- Plotly
+- Pytest
 
-### Installation
-
-```bash
-git clone https://github.com/alitopraktug/modelpulse.git
-cd modelpulse
-python -m venv .venv
-```
-
-Activate the virtual environment:
-
-```bash
-# Windows
-.venv\Scripts\activate
-
-# macOS or Linux
-source .venv/bin/activate
-```
-
-Install dependencies and start the application:
-
-```bash
-python -m pip install -r requirements.txt
-python -m streamlit run main.py
-```
-
-Open `http://localhost:8501` if the browser does not open automatically.
-
-## Example Data
-
-The repository includes deterministic sample files:
-
-- `examples/reference_data.csv`
-- `examples/current_data.csv`
-
-The current sample intentionally contains numerical drift, category changes, increased missingness, model degradation, a removed column, and a new column. Regenerate the files with:
-
-```bash
-python sample_data_generator.py
-```
-
-## Using Your Own Data
-
-Upload two CSV files through the sidebar:
-
-- **Reference CSV:** the trusted baseline or training/validation period
-- **Current CSV:** the latest production or monitoring period
-
-Column names must be strings and duplicate names are rejected. Both datasets are processed in memory. Uploaded data is not persisted by the application.
-
-For performance monitoring, both files must contain the selected target and prediction columns. A probability column is optional for binary classification.
+---
 
 ## Project Structure
 
 ```text
 modelpulse/
-├── main.py                       # Streamlit application
+│
+├── main.py                       # Streamlit dashboard
 ├── drift_detection.py            # Numerical and categorical drift engine
 ├── schema_validator.py            # Schema comparison and issue reporting
 ├── scoring.py                     # Feature risk and system health scoring
 ├── performance_monitor.py         # Model metric comparison
-├── report_generator.py            # CSV, TXT, and recommendation generation
+├── report_generator.py            # Reports and recommendations
 ├── sample_data_generator.py       # Deterministic sample datasets
-├── examples/                      # Ready-to-use reference and current CSV files
-├── tests/                         # Unit and integration-focused tests
+│
+├── examples/
+│   ├── reference_data.csv
+│   └── current_data.csv
+│
+├── tests/
+│   ├── test_drift_detection.py
+│   ├── test_performance_monitor.py
+│   └── test_scoring.py
+│
 ├── requirements.txt
+├── README.md
 └── .gitignore
 ```
 
-The analytical modules do not depend on Streamlit. They can be imported independently into notebooks, scripts, test suites, or future batch monitoring jobs.
+The statistical engine does not depend on Streamlit. Its functions can be imported independently into notebooks, scripts, tests, or future batch-monitoring workflows.
+
+---
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/alitopraktug/modelpulse.git
+cd modelpulse
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Activate it on macOS or Linux:
+
+```bash
+source venv/bin/activate
+```
+
+Install the dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+---
+
+## Run the Application
+
+```bash
+python -m streamlit run main.py
+```
+
+Open the local address shown in the terminal, usually:
+
+```text
+http://localhost:8501
+```
+
+The built-in monitoring scenario opens by default, so the complete dashboard can be explored without preparing a dataset.
+
+---
+
+## Example Data
+
+The repository includes deterministic reference and current datasets:
+
+- `examples/reference_data.csv`
+- `examples/current_data.csv`
+
+The current sample intentionally includes:
+
+- Numerical distribution changes
+- New categorical values
+- Increased missingness
+- Reduced model quality
+- A missing reference column
+- A newly introduced column
+
+Regenerate both files with:
+
+```bash
+python sample_data_generator.py
+```
+
+---
+
+## Using Your Own Data
+
+Upload two CSV files through the application sidebar:
+
+- **Reference CSV** — a trusted baseline, training period, or validation period
+- **Current CSV** — the latest production or monitoring period
+
+Column names must be strings, and duplicate names are rejected. For model performance monitoring, both files must contain the selected target and prediction columns. A probability column is optional for binary classification.
+
+Targets, model outputs, and identifier columns should normally be excluded from feature-drift scoring.
+
+---
 
 ## Testing
 
@@ -212,10 +323,79 @@ Run the complete test suite:
 python -m pytest -q
 ```
 
-The tests cover statistical metrics, severity classification, schema changes, health scoring, model performance direction, and report generation.
+The test suite covers:
 
-## Privacy and Deployment
+- PSI and KS behavior under stable and shifted distributions
+- Jensen-Shannon divergence boundaries
+- Missing-value shifts
+- Schema and data-type changes
+- Severity assignment
+- Health-score boundaries and component weighting
+- Classification and regression degradation
+- CSV and TXT report generation
 
-ModelPulse uses no external API, paid service, secret key, database, or telemetry integration. It can run locally or be deployed to a standard Streamlit-compatible Python environment.
+---
 
-For production deployments, configure upload limits and infrastructure-level access controls according to the sensitivity of the monitored data.
+## Privacy & Responsible Use
+
+- Uploaded datasets are processed in memory.
+- The application does not require an external API or cloud model.
+- No secret keys, user accounts, or databases are used.
+- Reports contain analytical results rather than hidden model logic.
+- Monitoring results should support investigation, not replace domain review.
+- Sensitive production data should only be used in an appropriately secured deployment.
+
+---
+
+## Limitations
+
+- Statistical significance can increase with very large datasets even when practical drift is small.
+- Small datasets may not provide enough evidence for stable distribution comparisons.
+- Feature importance is not currently used when aggregating drift severity.
+- Model performance requires ground-truth labels and prediction columns in both periods.
+- Uploaded CSV files must fit within the configured in-memory processing limits.
+
+---
+
+## Future Improvements
+
+- Configurable feature weights and alert thresholds
+- Multiple-testing correction across statistical tests
+- Time-window monitoring across more than two datasets
+- Model calibration and fairness monitoring
+- Automated HTML and PDF reports
+- Streamlit Community Cloud deployment
+- Continuous monitoring through scheduled batch jobs
+
+---
+
+## Project Purpose
+
+ModelPulse is a portfolio project demonstrating:
+
+- Production-oriented machine learning monitoring
+- Statistical data drift analysis
+- Explainable risk scoring
+- Defensive data validation
+- Modular Python architecture
+- Interactive analytical dashboard development
+- Testable separation between analytics and presentation layers
+
+---
+
+## Developer
+
+**Ali Toprak Tuğtekin**
+
+Computer Engineering Student
+
+- GitHub: [alitopraktug](https://github.com/alitopraktug)
+- LinkedIn: [Ali Toprak Tuğtekin](https://linkedin.com/in/ali-toprak-tuğtekin-b97b11341)
+
+---
+
+<div align="center">
+
+Built as an explainable and local-first approach to production ML monitoring.
+
+</div>
