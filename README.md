@@ -387,7 +387,7 @@ ModelPulse is a portfolio project demonstrating:
 
 **Ali Toprak Tuğtekin**
 
-Computer Engineering Student
+Computer Engineer
 
 - GitHub: [alitopraktug](https://github.com/alitopraktug)
 - LinkedIn: [Ali Toprak Tuğtekin](https://linkedin.com/in/ali-toprak-tuğtekin-b97b11341)
