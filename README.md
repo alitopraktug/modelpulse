@@ -63,3 +63,7 @@ The example opens by default. To use your own data, upload a reference and a cur
 - It compares two files. It does not watch a running system.
 
 **Built with:** Python, pandas, SciPy, scikit-learn, Streamlit, Plotly, pytest
+
+## Author
+
+[Ali Toprak Tuğtekin](https://github.com/alitopraktug), final-year Computer Engineering student
