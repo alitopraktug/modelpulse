@@ -64,6 +64,10 @@ The example opens by default. To use your own data, upload a reference and a cur
 
 **Built with:** Python, pandas, SciPy, scikit-learn, Streamlit, Plotly, pytest
 
+## License
+
+Released under the [MIT License](LICENSE).
+
 ## Author
 
 [Ali Toprak Tuğtekin](https://github.com/alitopraktug), final-year Computer Engineering student
